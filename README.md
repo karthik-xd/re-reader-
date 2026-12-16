@@ -19,6 +19,8 @@
 
 ## Quick Start
 
+Double-click `start_rereader.bat` on Windows (auto-detects Python, installs dependencies if needed, starts the server, and opens your browser), or run manually:
+
 ```bash
 pip install -r requirements.txt
 uvicorn app:app --host 127.0.0.1 --port 8000 --reload
