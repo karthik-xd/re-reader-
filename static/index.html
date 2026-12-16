@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Re-Reader — Human-Like Voice Document Reader</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🔊</div>
+        <div>
+          <h1>Re-Reader</h1>
+          <p class="subtitle">Listen to PDF, DOCX, TXT, EPUB, RTF, MD &amp; HTML in a natural human-like voice</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeToggle" class="btn btn-ghost" type="button" title="Toggle light/dark theme">
+          🌙 Theme
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left sidebar: Upload / Paste + Voice Controls -->
+      <aside class="sidebar">
+        <section class="card">
+          <div class="tab-row" role="tablist">
+            <button id="tabUpload" class="tab active" type="button" role="tab" aria-selected="true">Upload File</button>
+            <button id="tabPaste" class="tab" type="button" role="tab" aria-selected="false">Paste Text</button>
+          </div>
+
+          <div id="panelUpload" class="panel active">
+            <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop a document or click to browse">
+              <div class="drop-icon">📄</div>
+              <p class="drop-title">Drop your document here</p>
+              <p class="drop-sub">or <span class="link-like">browse from device</span></p>
+              <p class="format-list">PDF · DOCX · TXT · EPUB · ODT · RTF · MD · HTML · CSV · JSON</p>
+              <input
+                id="fileInput"
+                type="file"
+                accept=".pdf,.docx,.txt,.md,.markdown,.epub,.odt,.rtf,.html,.htm,.csv,.tsv,.json,.log"
+                hidden
+              />
+            </div>
+          </div>
+
+          <div id="panelPaste" class="panel">
+            <label class="field-label" for="pasteTitle">Title (optional)</label>
+            <input id="pasteTitle" class="text-input" type="text" placeholder="My Notes" maxlength="200" />
+            <label class="field-label" for="pasteInput">Text to read aloud</label>
+            <textarea
+              id="pasteInput"
+              class="textarea-input"
+              rows="6"
+              placeholder="Paste any article, notes, or text here..."
+            ></textarea>
+            <button id="loadPasteBtn" class="btn btn-primary full-width" type="button">
+              Load &amp; Prepare Speech
+            </button>
+          </div>
+
+          <div id="statusBanner" class="status-banner hidden" role="status"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="section-title">Voice Settings</h2>
+
+          <label class="field-label" for="voiceSelect">Human-Like Voice</label>
+          <select id="voiceSelect" class="select-input">
+            <option value="">Loading system voices...</option>
+          </select>
+          <p id="voiceHint" class="hint-text">Prioritizes Natural / Neural voices installed in your browser.</p>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label class="field-label" for="rateSlider">Speed</label>
+              <span id="rateValue" class="badge">1.00x</span>
+            </div>
+            <input id="rateSlider" type="range" min="0.6" max="2.0" step="0.05" value="1.0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label class="field-label" for="pitchSlider">Pitch</label>
+              <span id="pitchValue" class="badge">1.00</span>
+            </div>
+            <input id="pitchSlider" type="range" min="0.7" max="1.3" step="0.05" value="1.0" />
+          </div>
+
+          <label class="checkbox-row">
+            <input id="autoScrollCheck" type="checkbox" checked />
+            <span>Auto-scroll to active sentence</span>
+          </label>
+        </section>
+
+        <section id="statsCard" class="card hidden">
+          <h2 class="section-title">Document Info</h2>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Format</span>
+              <strong id="statFormat" class="stat-val">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Words</span>
+              <strong id="statWords" class="stat-val">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Listen Time</span>
+              <strong id="statTime" class="stat-val">0:00</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Progress</span>
+              <strong id="statProgress" class="stat-val">0 / 0</strong>
+            </div>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-header">
+              <span class="stat-label">Preview (&le;300 chars)</span>
+              <button id="copyPreviewBtn" class="btn-mini" type="button">Copy</button>
+            </div>
+            <p id="previewText" class="preview-text"></p>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right main stage: Player bar + Interactive text reader -->
+      <section class="reader-stage card">
+        <div class="player-bar">
+          <div class="doc-heading">
+            <span id="docBadge" class="format-pill">Ready</span>
+            <h2 id="docTitle" class="doc-title">Load a document to start listening</h2>
+          </div>
+
+          <div class="controls-row">
+            <button id="prevBtn" class="btn btn-secondary" type="button" disabled title="Previous sentence (Left Arrow)">
+              ⏮ Prev
+            </button>
+            <button id="playPauseBtn" class="btn btn-primary btn-play" type="button" disabled title="Play / Pause (Space)">
+              ▶ Play
+            </button>
+            <button id="stopBtn" class="btn btn-secondary" type="button" disabled title="Stop and reset">
+              ⏹ Stop
+            </button>
+            <button id="nextBtn" class="btn btn-secondary" type="button" disabled title="Next sentence (Right Arrow)">
+              Next ⏭
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div id="readerBody" class="reader-body">
+          <div class="empty-state">
+            <div class="empty-emoji">🎧</div>
+            <h3>Your documents, read aloud naturally</h3>
+            <p>
+              Upload a <strong>PDF</strong>, <strong>DOCX</strong>, <strong>TXT</strong>, <strong>EPUB</strong>,
+              <strong>ODT</strong>, <strong>RTF</strong>, <strong>Markdown</strong>, <strong>HTML</strong>,
+              <strong>CSV</strong>, or <strong>JSON</strong> file — or paste text on the left.
+            </p>
+            <p class="shortcuts-tip">
+              Tip: Click any sentence to jump straight to it. Shortcuts: <kbd>Space</kbd> Play/Pause,
+              <kbd>←</kbd> / <kbd>→</kbd> Previous/Next sentence.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
