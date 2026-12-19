@@ -1,3 +1,5 @@
+import { extractDocument, preparePastedText } from "./extractor.js";
+
 (() => {
   const synth = window.speechSynthesis;
 
@@ -10,7 +12,6 @@
     utteranceToken: 0,
   };
 
-  // DOM references
   const themeToggle = document.getElementById("themeToggle");
   const tabUpload = document.getElementById("tabUpload");
   const tabPaste = document.getElementById("tabPaste");
@@ -88,7 +89,6 @@
     return `${mins}:${String(secs).padStart(2, "0")}`;
   }
 
-  // Score voices so human-like Natural / Neural voices appear first
   function scoreVoice(voice) {
     const name = `${voice.name} ${voice.voiceURI}`.toLowerCase();
     let score = 0;
@@ -135,9 +135,7 @@
 
   voiceSelect.addEventListener("change", () => {
     localStorage.setItem("rereader_voice", voiceSelect.value);
-    if (state.isPlaying) {
-      speakFrom(state.currentIndex);
-    }
+    if (state.isPlaying) speakFrom(state.currentIndex);
   });
 
   rateSlider.addEventListener("input", () => {
@@ -161,13 +159,9 @@
     playPauseBtn.disabled = !hasChunks;
     stopBtn.disabled = !hasChunks || (!state.isPlaying && !state.isPaused && state.currentIndex === 0);
 
-    if (state.isPlaying) {
-      playPauseBtn.textContent = "⏸ Pause";
-    } else if (state.isPaused) {
-      playPauseBtn.textContent = "▶ Resume";
-    } else {
-      playPauseBtn.textContent = "▶ Play";
-    }
+    if (state.isPlaying) playPauseBtn.textContent = "⏸ Pause";
+    else if (state.isPaused) playPauseBtn.textContent = "▶ Resume";
+    else playPauseBtn.textContent = "▶ Play";
 
     const total = state.chunks.length;
     const shownIndex = total ? Math.min(state.currentIndex + 1, total) : 0;
@@ -302,9 +296,8 @@
   stopBtn.addEventListener("click", () => stopSpeech(true));
   prevBtn.addEventListener("click", () => {
     const target = Math.max(0, state.currentIndex - 1);
-    if (state.isPlaying || state.isPaused) {
-      speakFrom(target);
-    } else {
+    if (state.isPlaying || state.isPaused) speakFrom(target);
+    else {
       state.currentIndex = target;
       highlightChunk(target);
       updateControls();
@@ -312,16 +305,14 @@
   });
   nextBtn.addEventListener("click", () => {
     const target = Math.min(state.chunks.length - 1, state.currentIndex + 1);
-    if (state.isPlaying || state.isPaused) {
-      speakFrom(target);
-    } else {
+    if (state.isPlaying || state.isPaused) speakFrom(target);
+    else {
       state.currentIndex = target;
       highlightChunk(target);
       updateControls();
     }
   });
 
-  // Keyboard shortcuts
   document.addEventListener("keydown", (event) => {
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -339,29 +330,19 @@
     }
   });
 
-  // Upload handling
+  // 100% client-side file extraction (no server required)
   async function handleFileUpload(file) {
     if (!file) return;
     clearStatus();
-    showStatus(`Reading "${file.name}"...`);
-
-    const formData = new FormData();
-    formData.append("file", file);
+    showStatus(`Reading "${file.name}" locally in browser...`);
 
     try {
-      const response = await fetch("/api/extract", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        showStatus(data.detail || "Could not extract document.", true);
-        return;
-      }
+      const buffer = await file.arrayBuffer();
+      const data = await extractDocument(file.name, buffer);
       renderDocument(data);
       showStatus(`Loaded ${data.filename} (${data.stats.words.toLocaleString()} words). Click Play to listen!`);
     } catch (err) {
-      showStatus(`Network error: ${err.message}`, true);
+      showStatus(err.message || "Could not extract document.", true);
     }
   }
 
@@ -393,34 +374,19 @@
     }
   });
 
-  // Paste text handling
-  loadPasteBtn.addEventListener("click", async () => {
+  loadPasteBtn.addEventListener("click", () => {
     const raw = pasteInput.value.trim();
     if (!raw) {
       showStatus("Please paste some text first.", true);
       return;
     }
     clearStatus();
-    showStatus("Preparing speech chunks...");
-
     try {
-      const response = await fetch("/api/chunk", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: pasteTitle.value.trim() || "Pasted Text",
-          text: raw,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        showStatus(data.detail || "Could not prepare text.", true);
-        return;
-      }
+      const data = preparePastedText(raw, pasteTitle.value.trim() || "Pasted Text");
       renderDocument(data);
       showStatus(`Prepared ${data.stats.words.toLocaleString()} words. Click Play to listen!`);
     } catch (err) {
-      showStatus(`Network error: ${err.message}`, true);
+      showStatus(err.message || "Could not prepare text.", true);
     }
   });
 

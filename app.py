@@ -1,7 +1,8 @@
-"""FastAPI backend for Re-Reader — multi-format human-like voice document reader."""
+"""Optional FastAPI server for Re-Reader (also runs 100% statically via GitHub Pages)."""
 
 from __future__ import annotations
 
+import mimetypes
 from pathlib import Path
 from typing import Any
 
@@ -19,8 +20,12 @@ from extractor import (
     extract_document,
 )
 
+# Ensure Windows serves ES module .mjs files with a valid JS MIME type
+mimetypes.add_type("application/javascript", ".mjs")
+
 BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
+ASSETS_DIR = BASE_DIR / "assets"
+VENDOR_DIR = BASE_DIR / "vendor"
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MB
 
 app = FastAPI(
@@ -30,10 +35,11 @@ app = FastAPI(
         "and HTML files. Open any document in your browser, extract clean text, and "
         "listen to smooth offline speech playback with custom speed and voice."
     ),
-    version="1.0.0",
+    version="1.1.0",
 )
 
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
+app.mount("/vendor", StaticFiles(directory=str(VENDOR_DIR)), name="vendor")
 
 
 class TextChunkRequest(BaseModel):
@@ -45,8 +51,8 @@ class TextChunkRequest(BaseModel):
 
 @app.get("/", include_in_schema=False)
 def serve_index() -> FileResponse:
-    """Serve the Re-Reader web application."""
-    return FileResponse(STATIC_DIR / "index.html")
+    """Serve the static Re-Reader web application."""
+    return FileResponse(BASE_DIR / "index.html")
 
 
 @app.get("/api/health")

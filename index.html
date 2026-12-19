@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Re-Reader — Human-Like Voice Document Reader</title>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -13,7 +13,7 @@
         <div class="brand-icon" aria-hidden="true">🔊</div>
         <div>
           <h1>Re-Reader</h1>
-          <p class="subtitle">Listen to PDF, DOCX, TXT, EPUB, RTF, MD &amp; HTML in a natural human-like voice</p>
+          <p class="subtitle">Listen to PDF, DOCX, TXT, EPUB, RTF, MD &amp; HTML in a natural human-like voice — 100% in browser</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -24,7 +24,6 @@
     </header>
 
     <main class="workspace">
-      <!-- Left sidebar: Upload / Paste + Voice Controls -->
       <aside class="sidebar">
         <section class="card">
           <div class="tab-row" role="tablist">
@@ -127,7 +126,6 @@
         </section>
       </aside>
 
-      <!-- Right main stage: Player bar + Interactive text reader -->
       <section class="reader-stage card">
         <div class="player-bar">
           <div class="doc-heading">
@@ -162,7 +160,7 @@
             <p>
               Upload a <strong>PDF</strong>, <strong>DOCX</strong>, <strong>TXT</strong>, <strong>EPUB</strong>,
               <strong>ODT</strong>, <strong>RTF</strong>, <strong>Markdown</strong>, <strong>HTML</strong>,
-              <strong>CSV</strong>, or <strong>JSON</strong> file — or paste text on the left.
+              <strong>CSV</strong>, or <strong>JSON</strong> file — or paste text on the left. Everything stays local in your browser.
             </p>
             <p class="shortcuts-tip">
               Tip: Click any sentence to jump straight to it. Shortcuts: <kbd>Space</kbd> Play/Pause,
@@ -174,6 +172,7 @@
     </main>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="./vendor/jszip.min.js"></script>
+  <script type="module" src="./assets/app.js"></script>
 </body>
 </html>
