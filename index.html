@@ -1,178 +1,280 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Re-Reader — Human-Like Voice Document Reader</title>
-  <link rel="stylesheet" href="./assets/styles.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F8F9FA;          /* white / light background ~45% */
+    --navy: #14213D;        /* navy blue ~25% */
+    --red: #E63946;         /* primary red ~15% */
+    --navy-2: #263B5E;      /* secondary navy ~8% */
+    --red-dark: #A4161A;    /* dark red ~4% */
+    --yellow: #FFD166;      /* yellow accent ~3% */
+    --ink: #14213D;
+    --muted: #4a5870;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--body);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+  /* top bar + hero */
+  .hero {
+    background: var(--navy);
+    color: #fff;
+    padding: 28px clamp(20px, 6vw, 80px) 150px;
+  }
+  .brand {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    background: var(--red);
+    border-radius: 6px;
+    display: grid; place-items: center;
+  }
+  .brand-mark::after {
+    content: "";
+    width: 10px; height: 10px;
+    background: var(--yellow);
+    border-radius: 2px;
+  }
+  .hero-copy { max-width: 760px; margin-top: clamp(48px, 9vw, 96px); }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.3rem, 6vw, 4.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin-top: 20px;
+    max-width: 52ch;
+    font-size: 1.1rem;
+    color: #d5dbe8;
+  }
+  .hero .local {
+    display: inline-block;
+    margin-top: 26px;
+    padding: 6px 12px;
+    background: var(--navy-2);
+    border-left: 4px solid var(--yellow);
+    border-radius: 4px;
+    font-size: .92rem;
+    color: #fff;
+  }
+
+  /* options */
+  main { padding: 0 clamp(20px, 6vw, 80px) 72px; }
+  .options {
+    margin-top: -92px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: 30px 28px 28px;
+    border-radius: 14px;
+    text-decoration: none;
+    min-height: 340px;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover { transform: translateY(-4px); }
+  .card h2 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    margin: 22px 0 10px;
+  }
+  .card p { font-size: 1rem; flex: 1; }
+  .card ul { margin: 16px 0 24px; padding-left: 18px; font-size: .95rem; }
+  .card li { margin-bottom: 4px; }
+  .icon {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+  }
+  .icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .btn {
+    align-self: flex-start;
+    font-weight: 600;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: .98rem;
+  }
+
+  /* card 1: light, navy edge */
+  .card-explore {
+    background: #fff;
+    border: 1px solid #d9dee7;
+    border-top: 6px solid var(--navy);
+    box-shadow: 0 6px 18px rgba(20, 33, 61, .08);
+  }
+  .card-explore .icon { background: var(--navy); color: #fff; }
+  .card-explore p, .card-explore ul { color: var(--muted); }
+  .card-explore .btn { background: var(--navy); color: #fff; }
+  .card-explore:hover { box-shadow: 0 12px 26px rgba(20, 33, 61, .14); }
+  .card-explore:hover .btn { background: var(--navy-2); }
+
+  /* card 2: secondary navy */
+  .card-convert {
+    background: var(--navy-2);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(20, 33, 61, .2);
+  }
+  .card-convert .icon { background: var(--navy); color: var(--yellow); }
+  .card-convert p, .card-convert ul { color: #dbe2ef; }
+  .card-convert .btn { background: #fff; color: var(--navy); }
+  .card-convert:hover { box-shadow: 0 12px 26px rgba(20, 33, 61, .3); }
+  .card-convert:hover .btn { background: var(--yellow); }
+
+  /* card 3: primary red, the standout */
+  .card-secret {
+    background: var(--red);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(230, 57, 70, .3);
+  }
+  .card-secret .icon { background: var(--red-dark); color: #fff; }
+  .card-secret p, .card-secret ul { color: #fff; }
+  .card-secret .btn { background: var(--navy); color: #fff; }
+  .card-secret:hover { box-shadow: 0 12px 26px rgba(164, 22, 26, .4); }
+  .card-secret:hover .btn { background: var(--red-dark); }
+  .tag {
+    align-self: flex-start;
+    margin-top: 14px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-weight: 600;
+    font-size: .82rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* how it works strip */
+  .note {
+    margin-top: 56px;
+    padding-top: 26px;
+    border-top: 2px solid var(--navy);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    max-width: 900px;
+  }
+  .note h3 { font-family: var(--display); font-size: 1.1rem; margin-bottom: 6px; }
+  .note p { color: var(--muted); font-size: .98rem; }
+
+  footer {
+    background: var(--navy);
+    color: #aab4c8;
+    text-align: center;
+    padding: 20px;
+    font-size: .9rem;
+  }
+
+  @media (max-width: 900px) {
+    .options { grid-template-columns: 1fr; margin-top: -80px; }
+    .card { min-height: 0; }
+    .note { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+    .card:hover { transform: none; }
+  }
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">🔊</div>
-        <div>
-          <h1>Re-Reader</h1>
-          <p class="subtitle">Listen to PDF, DOCX, TXT, EPUB, RTF, MD &amp; HTML in a natural human-like voice — 100% in browser</p>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <button id="themeToggle" class="btn btn-ghost" type="button" title="Toggle light/dark theme">
-          🌙 Theme
-        </button>
-      </div>
-    </header>
 
-    <main class="workspace">
-      <aside class="sidebar">
-        <section class="card">
-          <div class="tab-row" role="tablist">
-            <button id="tabUpload" class="tab active" type="button" role="tab" aria-selected="true">Upload File</button>
-            <button id="tabPaste" class="tab" type="button" role="tab" aria-selected="false">Paste Text</button>
-          </div>
-
-          <div id="panelUpload" class="panel active">
-            <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop a document or click to browse">
-              <div class="drop-icon">📄</div>
-              <p class="drop-title">Drop your document here</p>
-              <p class="drop-sub">or <span class="link-like">browse from device</span></p>
-              <p class="format-list">PDF · DOCX · TXT · EPUB · ODT · RTF · MD · HTML · CSV · JSON</p>
-              <input
-                id="fileInput"
-                type="file"
-                accept=".pdf,.docx,.txt,.md,.markdown,.epub,.odt,.rtf,.html,.htm,.csv,.tsv,.json,.log"
-                hidden
-              />
-            </div>
-          </div>
-
-          <div id="panelPaste" class="panel">
-            <label class="field-label" for="pasteTitle">Title (optional)</label>
-            <input id="pasteTitle" class="text-input" type="text" placeholder="My Notes" maxlength="200" />
-            <label class="field-label" for="pasteInput">Text to read aloud</label>
-            <textarea
-              id="pasteInput"
-              class="textarea-input"
-              rows="6"
-              placeholder="Paste any article, notes, or text here..."
-            ></textarea>
-            <button id="loadPasteBtn" class="btn btn-primary full-width" type="button">
-              Load &amp; Prepare Speech
-            </button>
-          </div>
-
-          <div id="statusBanner" class="status-banner hidden" role="status"></div>
-        </section>
-
-        <section class="card">
-          <h2 class="section-title">Voice Settings</h2>
-
-          <label class="field-label" for="voiceSelect">Human-Like Voice</label>
-          <select id="voiceSelect" class="select-input">
-            <option value="">Loading system voices...</option>
-          </select>
-          <p id="voiceHint" class="hint-text">Prioritizes Natural / Neural voices installed in your browser.</p>
-
-          <div class="slider-group">
-            <div class="slider-header">
-              <label class="field-label" for="rateSlider">Speed</label>
-              <span id="rateValue" class="badge">1.00x</span>
-            </div>
-            <input id="rateSlider" type="range" min="0.6" max="2.0" step="0.05" value="1.0" />
-          </div>
-
-          <div class="slider-group">
-            <div class="slider-header">
-              <label class="field-label" for="pitchSlider">Pitch</label>
-              <span id="pitchValue" class="badge">1.00</span>
-            </div>
-            <input id="pitchSlider" type="range" min="0.7" max="1.3" step="0.05" value="1.0" />
-          </div>
-
-          <label class="checkbox-row">
-            <input id="autoScrollCheck" type="checkbox" checked />
-            <span>Auto-scroll to active sentence</span>
-          </label>
-        </section>
-
-        <section id="statsCard" class="card hidden">
-          <h2 class="section-title">Document Info</h2>
-          <div class="stats-grid">
-            <div class="stat-box">
-              <span class="stat-label">Format</span>
-              <strong id="statFormat" class="stat-val">—</strong>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">Words</span>
-              <strong id="statWords" class="stat-val">0</strong>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">Listen Time</span>
-              <strong id="statTime" class="stat-val">0:00</strong>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">Progress</span>
-              <strong id="statProgress" class="stat-val">0 / 0</strong>
-            </div>
-          </div>
-
-          <div class="preview-box">
-            <div class="preview-header">
-              <span class="stat-label">Preview (&le;300 chars)</span>
-              <button id="copyPreviewBtn" class="btn-mini" type="button">Copy</button>
-            </div>
-            <p id="previewText" class="preview-text"></p>
-          </div>
-        </section>
-      </aside>
-
-      <section class="reader-stage card">
-        <div class="player-bar">
-          <div class="doc-heading">
-            <span id="docBadge" class="format-pill">Ready</span>
-            <h2 id="docTitle" class="doc-title">Load a document to start listening</h2>
-          </div>
-
-          <div class="controls-row">
-            <button id="prevBtn" class="btn btn-secondary" type="button" disabled title="Previous sentence (Left Arrow)">
-              ⏮ Prev
-            </button>
-            <button id="playPauseBtn" class="btn btn-primary btn-play" type="button" disabled title="Play / Pause (Space)">
-              ▶ Play
-            </button>
-            <button id="stopBtn" class="btn btn-secondary" type="button" disabled title="Stop and reset">
-              ⏹ Stop
-            </button>
-            <button id="nextBtn" class="btn btn-secondary" type="button" disabled title="Next sentence (Right Arrow)">
-              Next ⏭
-            </button>
-          </div>
-        </div>
-
-        <div class="progress-track" aria-hidden="true">
-          <div id="progressFill" class="progress-fill"></div>
-        </div>
-
-        <div id="readerBody" class="reader-body">
-          <div class="empty-state">
-            <div class="empty-emoji">🎧</div>
-            <h3>Your documents, read aloud naturally</h3>
-            <p>
-              Upload a <strong>PDF</strong>, <strong>DOCX</strong>, <strong>TXT</strong>, <strong>EPUB</strong>,
-              <strong>ODT</strong>, <strong>RTF</strong>, <strong>Markdown</strong>, <strong>HTML</strong>,
-              <strong>CSV</strong>, or <strong>JSON</strong> file — or paste text on the left. Everything stays local in your browser.
-            </p>
-            <p class="shortcuts-tip">
-              Tip: Click any sentence to jump straight to it. Shortcuts: <kbd>Space</kbd> Play/Pause,
-              <kbd>←</kbd> / <kbd>→</kbd> Previous/Next sentence.
-            </p>
-          </div>
-        </div>
-      </section>
-    </main>
+<header class="hero">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span>PDF Toolkit</div>
+  <div class="hero-copy">
+    <h1>Read PDFs, make PDFs, and hide data inside files.</h1>
+    <p>Pick a tool below. Everything runs in your browser, so your files never leave your device.</p>
+    <span class="local">No uploads, no server, no account</span>
   </div>
+</header>
 
-  <script src="./vendor/jszip.min.js"></script>
-  <script type="module" src="./assets/app.js"></script>
+<main>
+  <section class="options" aria-label="Choose a tool">
+
+    <a class="card card-explore" href="pdf-explorer.html">
+      <span class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11" cy="14" r="2.5"/><path d="m13 16 2.5 2.5"/></svg>
+      </span>
+      <h2>PDF Explorer</h2>
+      <p>Open a PDF and look through it.</p>
+      <ul>
+        <li>View pages and zoom</li>
+        <li>Search text inside the PDF</li>
+        <li>See its details and attachments</li>
+      </ul>
+      <span class="btn">Open PDF Explorer</span>
+    </a>
+
+    <a class="card card-convert" href="any-to-pdf.html">
+      <span class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="8" rx="1.5"/><path d="m3 10 2.5-2.5L8 10"/><path d="M14 8h7"/><path d="m18 5 3 3-3 3"/><path d="M14 16h7v4h-7z"/></svg>
+      </span>
+      <h2>Any to PDF</h2>
+      <p>Turn your files into a single PDF.</p>
+      <ul>
+        <li>Images become pages</li>
+        <li>Video is saved as an attachment</li>
+        <li>Download when you're done</li>
+      </ul>
+      <span class="btn">Convert to PDF</span>
+    </a>
+
+    <a class="card card-secret" href="steganography.html">
+      <span class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg>
+      </span>
+      <h2>Secret Info Inside</h2>
+      <p>Hide an encrypted message in an image or video, then reveal it later with a key.</p>
+      <ul>
+        <li>Generate a key pair or upload yours</li>
+        <li>Hide and extract data</li>
+      </ul>
+      <span class="tag">Image and video supported</span>
+      <span class="btn" style="margin-top:16px">Hide or reveal data</span>
+    </a>
+
+  </section>
+
+  <section class="note" aria-label="Privacy">
+    <div>
+      <h3>Your files stay with you</h3>
+      <p>All processing happens locally in your browser. Nothing is sent to a server.</p>
+    </div>
+    <div>
+      <h3>Keep your private key safe</h3>
+      <p>Hidden data can only be revealed with the matching private key. If you lose it, the data can't be recovered.</p>
+    </div>
+  </section>
+</main>
+
+<footer>PDF Toolkit</footer>
+
 </body>
 </html>
