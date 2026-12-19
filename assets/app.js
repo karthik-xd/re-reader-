@@ -48,16 +48,16 @@ import { extractDocument, preparePastedText } from "./extractor.js";
   const progressFill = document.getElementById("progressFill");
   const readerBody = document.getElementById("readerBody");
 
-  // Theme setup
-  const savedTheme = localStorage.getItem("rereader_theme") || "dark";
+  // Theme setup (defaults to Light Red/Navy/White palette)
+  const savedTheme = localStorage.getItem("rereader_theme_v2") || "light";
   document.documentElement.setAttribute("data-theme", savedTheme);
-  themeToggle.textContent = savedTheme === "dark" ? "☀️ Light" : "🌙 Dark";
+  themeToggle.textContent = savedTheme === "dark" ? "☀️ Light" : "🌙 Navy Dark";
 
   themeToggle.addEventListener("click", () => {
     const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("rereader_theme", next);
-    themeToggle.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+    localStorage.setItem("rereader_theme_v2", next);
+    themeToggle.textContent = next === "dark" ? "☀️ Light" : "🌙 Navy Dark";
   });
 
   // Tabs
